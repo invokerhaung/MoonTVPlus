@@ -8,6 +8,10 @@ import { revokeRefreshToken } from '@/lib/refresh-token';
 export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
+  if (process.env.MOONTV_SINGLE_USER === '1' || process.env.MOONTV_SINGLE_USER === 'true') {
+    return NextResponse.json({ ok: true });
+  }
+
   const authInfo = getAuthInfoFromCookie(request);
 
   // 撤销当前设备的 Refresh Token

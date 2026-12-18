@@ -44,6 +44,7 @@ const createNextConfig = (phase) => {
 
   reactStrictMode: false,
   swcMinify: true,
+  poweredByHeader: false,
   ...(lowMemory ? {
     onDemandEntries: { maxInactiveAge: 30_000, pagesBufferLength: 1 },
   } : {}),
@@ -282,7 +283,7 @@ const createNextConfig = (phase) => {
   // next-pwa runs an additional webpack pass that is not needed for the
   // Cloudflare/OpenNext worker bundle and can make Cloudflare builds fail with
   // a generic "Build failed because of webpack errors" message.
-  if (isDevelopment || isEdgeBuild) {
+  if (isDevelopment || isEdgeBuild || process.env.MOONTV_DISABLE_PWA === '1') {
     return nextConfig;
   }
 

@@ -187,6 +187,9 @@ function getD1Adapter(): any {
   db.pragma('journal_mode = WAL'); // 启用 WAL 模式提升性能
   db.pragma('foreign_keys = ON'); // 与 D1 保持一致，启用外键约束
   db.pragma('busy_timeout = 5000'); // 避免启动阶段或并发写入时立即锁失败
+  db.pragma('synchronous = NORMAL'); // WAL 模式下降低 fsync 频率
+  db.pragma('cache_size = -8000'); // 8MB 页缓存
+  db.pragma('temp_store = MEMORY'); // 临时表放内存
 
   return new SQLiteAdapter(db);
 }

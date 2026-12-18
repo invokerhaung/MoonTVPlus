@@ -7,7 +7,7 @@ import { cookies } from 'next/headers';
 import './globals.css';
 
 import { resolveAnimeScheduleDataSourceSetting } from '@/lib/anime-schedule-source';
-import { parseAuthInfo } from '@/lib/auth';
+import { parseAuthInfo, getSingleUserAuthInfo, isSingleUserMode } from '@/lib/auth';
 import { getConfig } from '@/lib/config';
 import { getUserFeatureAccess } from '@/lib/permissions';
 import { listEnabledSourceScripts } from '@/lib/source-script';
@@ -169,7 +169,9 @@ export default async function RootLayout({
   }[];
   if (storageType !== 'localstorage') {
     const cookieStore = await cookies();
-    const authInfo = parseAuthInfo(cookieStore.get('auth')?.value);
+    const authInfo = isSingleUserMode()
+      ? getSingleUserAuthInfo()
+      : parseAuthInfo(cookieStore.get('auth')?.value);
     userFeatureAccess = await getUserFeatureAccess(authInfo?.username);
 
     const config = await getConfig();
@@ -316,6 +318,7 @@ export default async function RootLayout({
 
   const runtimeConfig = {
     STORAGE_TYPE: runtimeStorageType,
+    SINGLE_USER: isSingleUserMode(),
     DISPLAY_STORAGE_TYPE: displayStorageType,
     LOCAL_SETTINGS_SYNC_MODE: localSettingsSyncMode,
     DOUBAN_PROXY_TYPE: doubanProxyType,

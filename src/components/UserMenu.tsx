@@ -2951,9 +2951,15 @@ export const UserMenu: React.FC = () => {
     typeof window !== 'undefined' &&
     (window as any).RUNTIME_CONFIG?.ENABLE_OFFLINE_DOWNLOAD === true;
 
+  // 单用户模式：隐藏登出、设备管理、修改密码
+  const [singleUser, setSingleUser] = useState(false);
+  useEffect(() => {
+    setSingleUser(Boolean((window as any).RUNTIME_CONFIG?.SINGLE_USER));
+  }, []);
+
   // 检查是否显示修改密码按钮
   const showChangePassword =
-    authInfo?.role !== 'owner' && storageType !== 'localstorage';
+    authInfo?.role !== 'owner' && storageType !== 'localstorage' && !singleUser;
 
   // 角色中文映射
   const getRoleText = (role?: string) => {
@@ -3124,14 +3130,16 @@ export const UserMenu: React.FC = () => {
           {/* 分割线 */}
           <div className='my-1 border-t border-gray-200 dark:border-gray-700'></div>
 
-          {/* 登出按钮 */}
-          <button
-            onClick={handleLogout}
-            className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-sm'
-          >
-            <LogOut className='w-4 h-4' />
-            <span className='font-medium'>登出</span>
-          </button>
+          {/* 登出按钮（单用户模式隐藏） */}
+          {!singleUser && (
+            <button
+              onClick={handleLogout}
+              className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-sm'
+            >
+              <LogOut className='w-4 h-4' />
+              <span className='font-medium'>登出</span>
+            </button>
+          )}
 
           {/* 分割线 */}
           <div className='my-1 border-t border-gray-200 dark:border-gray-700'></div>
@@ -6308,7 +6316,7 @@ export const UserMenu: React.FC = () => {
         showRoleBadge={shouldShowRoleBadge}
         avatarText={avatarText}
         roleBadgeClassName={roleBadgeClassName}
-        showDeviceManagement={storageType !== 'localstorage'}
+        showDeviceManagement={storageType !== 'localstorage' && !singleUser}
         showChangePassword={showChangePassword}
         onOpenEmailSettings={() => {
           setIsProfileCenterOpen(false);

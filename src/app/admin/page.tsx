@@ -19229,6 +19229,10 @@ const WebLiveConfig = ({
 };
 
 function AdminPageClient() {
+  const [singleUser, setSingleUser] = useState(false);
+  useEffect(() => {
+    setSingleUser(Boolean((window as any).RUNTIME_CONFIG?.SINGLE_USER));
+  }, []);
   const { alertModal, showAlert, hideAlert } = useAlertModal();
   const { isLoading, withLoading } = useLoadingState();
   const [config, setConfig] = useState<AdminConfig | null>(null);
@@ -19804,10 +19808,11 @@ function AdminPageClient() {
 
   const visibleNavItems = navItems
     .filter((item) => !item.ownerOnly || role === 'owner')
+    .filter((item) => !singleUser || item.key !== 'userConfig')
     .map((item) => ({
       ...item,
       children: item.children?.filter(
-        (child) => !child.ownerOnly || role === 'owner'
+        (child) => (!child.ownerOnly || role === 'owner') && (!singleUser || child.key !== 'userConfig')
       ),
     }));
 
@@ -20044,7 +20049,8 @@ function AdminPageClient() {
           </CollapsibleTab>
 
           <div className='space-y-4'>
-            {/* 用户管理标签 */}
+            {/* 用户管理标签（单用户模式隐藏） */}
+            {!singleUser && (
             <CollapsibleTab
               title='用户管理'
               icon={
@@ -20067,6 +20073,8 @@ function AdminPageClient() {
                 setUserSearch={setUserSearch}
               />
             </CollapsibleTab>
+            )}
+
 
             <CollapsibleTab
               title='音乐配置'

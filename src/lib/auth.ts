@@ -61,7 +61,33 @@ export function parseAuthInfo(value?: string | null): AuthInfo | null {
 }
 
 // 从cookie获取认证信息 (服务端使用)
+export function isSingleUserMode(): boolean {
+  return (
+    process.env.MOONTV_SINGLE_USER === '1' || process.env.MOONTV_SINGLE_USER === 'true'
+  );
+}
+
+export function isSingleUserModeClient(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean((window as { RUNTIME_CONFIG?: { SINGLE_USER?: boolean } }).RUNTIME_CONFIG?.SINGLE_USER);
+}
+
+export function getSingleUserAuthInfo(): AuthInfo {
+  return {
+    username: process.env.USERNAME || 'admin',
+    role: 'owner',
+    password: process.env.PASSWORD,
+    signature: '',
+    timestamp: Date.now(),
+    tokenId: 'single-user',
+  };
+}
+
 export function getAuthInfoFromCookie(request: NextRequest): AuthInfo | null {
+  if (isSingleUserMode()) {
+    return getSingleUserAuthInfo();
+  }
+
   const authHeader = request.headers.get('authorization');
   if (authHeader) {
     const headerValue = getAuthTokenFromHeader(authHeader);
@@ -85,6 +111,10 @@ export function getAuthInfoFromCookie(request: NextRequest): AuthInfo | null {
 export function getAuthInfoFromBrowserCookie(): AuthInfo | null {
   if (typeof window === 'undefined') {
     return null;
+  }
+
+  if (isSingleUserModeClient()) {
+    return getSingleUserAuthInfo();
   }
 
   try {

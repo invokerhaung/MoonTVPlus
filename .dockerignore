@@ -4,6 +4,16 @@ public/screenshot1.png
 public/screenshot2.png
 public/screenshot3.png
 
+# Build artifacts / VCS / local tooling
+.next
+node_modules
+.git
+.gitignore
+coverage
+out
+*.log
+.open-next
+
 # Android/TV native app sources are not needed in Docker image builds
 apps/
 mocks/

@@ -45,6 +45,11 @@ async function verifyTurnstileToken(token: string, secretKey: string): Promise<b
 
 export async function POST(req: NextRequest) {
   try {
+    // 单用户模式不支持注册
+    if (process.env.MOONTV_SINGLE_USER === '1' || process.env.MOONTV_SINGLE_USER === 'true') {
+      return NextResponse.json({ error: '单用户模式不支持注册功能' }, { status: 403 });
+    }
+
     // localStorage 模式不支持注册
     if (STORAGE_TYPE === 'localstorage') {
       return NextResponse.json(

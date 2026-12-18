@@ -4,6 +4,7 @@ const { createRequire } = require('module');
 const { parse } = require('url');
 const next = require('next');
 const { Server } = require('socket.io');
+const compression = require('compression');
 const {
   attachTVRemoteIO,
   cleanupTVRemoteDevices,
@@ -718,6 +719,7 @@ class WatchRoomServer {
         }
       }
     }, 10000); // 每10秒检查一次，确保更及时的清理
+    this.cleanupInterval.unref?.();
   }
 
   generateRoomId() {
@@ -819,6 +821,7 @@ class TVRemoteServer {
     this.cleanupInterval = setInterval(() => {
       cleanupTVRemoteDevices();
     }, 30_000);
+    this.cleanupInterval.unref?.();
   }
 
   destroy() {
@@ -839,7 +842,22 @@ async function prepareApp() {
 }
 
 prepareApp().then(async () => {
+  // 对 LAN 静态资源做 gzip 压缩；跳过 SSE / socket.io（会破坏流式）
+  // 注：filter 在响应头写出时调用，此时 Content-Type 尚未由 Next 设置，
+  // 所以用 compressible 对 Next 的 json/text/html/js 等类型生效，SSE 另在路由里加 no-transform。
+  const compress = compression({
+    threshold: 1024,
+    filter: (req, res) => {
+      if (req.headers['x-no-compression']) return false;
+      if (req.url && req.url.startsWith('/socket.io')) return false;
+      const type = String(res.getHeader('Content-Type') || '');
+      if (type.includes('text/event-stream')) return false;
+      return compression.filter(req, res);
+    },
+  });
+
   const httpServer = createServer(async (req, res) => {
+    await new Promise((resolve) => compress(req, res, resolve));
     try {
       const parsedUrl = parse(req.url, true);
       await handle(req, res, parsedUrl);
@@ -849,6 +867,12 @@ prepareApp().then(async () => {
       res.end('Internal server error');
     }
   });
+
+  // LAN 场景保持连接复用：Node 默认 keepAliveTimeout 仅 5s
+  httpServer.keepAliveTimeout = 65_000;
+  httpServer.headersTimeout = 66_000;
+  httpServer.requestTimeout = 0;
+  httpServer.maxHeadersCount = 100;
 
   // 读取观影室配置
   const watchRoomConfig = await getWatchRoomConfig();
@@ -869,6 +893,10 @@ prepareApp().then(async () => {
         origin: '*',
         methods: ['GET', 'POST'],
       },
+      // LAN 场景：快速检测断连，跳过 long-polling 升级
+      pingInterval: 10_000,
+      pingTimeout: 5_000,
+      transports: ['websocket'],
     });
   }
 

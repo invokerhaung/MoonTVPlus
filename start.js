@@ -27,7 +27,8 @@ generateManifest();
 require('./server.js');
 
 // 每 1 秒轮询一次，直到请求成功
-const TARGET_URL = `http://${process.env.HOSTNAME || 'localhost'}:${process.env.PORT || 3000
+const LOCAL_HOST = process.env.HOSTNAME && process.env.HOSTNAME !== '0.0.0.0' ? process.env.HOSTNAME : '127.0.0.1';
+const TARGET_URL = `http://${LOCAL_HOST}:${process.env.PORT || 3000
   }/login`;
 
 const intervalId = setInterval(() => {
@@ -59,7 +60,7 @@ const intervalId = setInterval(() => {
 // 执行 cron 任务的函数
 function executeCronJob() {
   const cronPassword = process.env.CRON_PASSWORD || 'mtvpls';
-  const cronUrl = `http://${process.env.HOSTNAME || 'localhost'}:${process.env.PORT || 3000
+  const cronUrl = `http://${LOCAL_HOST}:${process.env.PORT || 3000
     }/api/cron/${cronPassword}`;
 
   console.log(`Executing cron job: ${cronUrl}`);

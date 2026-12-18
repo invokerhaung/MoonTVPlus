@@ -7,6 +7,10 @@ import { db } from '@/lib/db';
 export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
+  if (process.env.MOONTV_SINGLE_USER === '1' || process.env.MOONTV_SINGLE_USER === 'true') {
+    return NextResponse.json({ error: '单用户模式不支持用户管理' }, { status: 403 });
+  }
+
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   if (storageType === 'localstorage') {
     return NextResponse.json(

@@ -18,6 +18,7 @@ import {
   BangumiCalendarData,
   GetBangumiCalendarData,
 } from '@/lib/bangumi.client';
+import { isSingleUserModeClient } from '@/lib/auth';
 import { getDoubanCategories } from '@/lib/douban.client';
 import { getTMDBImageUrl, TMDBItem } from '@/lib/tmdb.client';
 import { DoubanItem } from '@/lib/types';
@@ -68,7 +69,9 @@ function HomeClient() {
     useState(true);
 
   const [showAnnouncement, setShowAnnouncement] = useState(false);
-  const [showHttpWarning, setShowHttpWarning] = useState(true);
+  const [showHttpWarning, setShowHttpWarning] = useState(
+    () => !isSingleUserModeClient()
+  );
   const [showAIChat, setShowAIChat] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiDefaultMessageNoVideo, setAiDefaultMessageNoVideo] = useState(

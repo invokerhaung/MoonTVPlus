@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { getAuthInfoFromBrowserCookie } from '@/lib/auth';
+import { getAuthInfoFromBrowserCookie, isSingleUserModeClient } from '@/lib/auth';
 
 interface HttpWarningDialogProps {
   onClose: () => void;
@@ -19,6 +19,9 @@ export default function HttpWarningDialog({ onClose }: HttpWarningDialogProps) {
     const checkShouldShow = () => {
       // 只在客户端执行
       if (typeof window === 'undefined') return false;
+
+      // 单用户模式：不限制 HTTPS，也不弹提示
+      if (isSingleUserModeClient()) return false;
 
       // 检查是否已经选择不再提示
       const dontShowAgain = localStorage.getItem('httpWarningDismissed');

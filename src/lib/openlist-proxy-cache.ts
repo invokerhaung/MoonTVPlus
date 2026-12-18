@@ -48,10 +48,16 @@ export function setCachedOpenListProxyUrl(
     Number.isFinite(cacheMinutes) && cacheMinutes > 0
       ? cacheMinutes
       : DEFAULT_PROXY_CACHE_MINUTES;
-  PROXY_CACHE.set(makeCacheKey(filePath), {
+  const key = makeCacheKey(filePath);
+  PROXY_CACHE.set(key, {
     expiresAt: Date.now() + minutes * 60 * 1000,
     finalUrl,
   });
+  // 上限 200 条，超出时淘汰最旧的一条（Map 保持插入序）
+  if (PROXY_CACHE.size > 200) {
+    const oldest = PROXY_CACHE.keys().next().value;
+    if (oldest !== undefined) PROXY_CACHE.delete(oldest);
+  }
 }
 
 /**

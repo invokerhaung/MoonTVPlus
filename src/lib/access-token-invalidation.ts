@@ -2,6 +2,14 @@ import type { AuthInfo } from './auth';
 
 const userInvalidBefore = new Map<string, number>();
 const deviceInvalidBefore = new Map<string, number>();
+const MAX_INVALIDATION_ENTRIES = 2000;
+
+function capMap(m: Map<string, number>): void {
+  if (m.size > MAX_INVALIDATION_ENTRIES) {
+    const oldest = m.keys().next().value;
+    if (oldest !== undefined) m.delete(oldest);
+  }
+}
 
 function makeDeviceKey(username: string, tokenId: string): string {
   return `${username}:${tokenId}`;
@@ -11,6 +19,7 @@ export function invalidateUserAccessTokens(username: string, invalidatedAt = Dat
   const current = userInvalidBefore.get(username) || 0;
   if (invalidatedAt > current) {
     userInvalidBefore.set(username, invalidatedAt);
+    capMap(userInvalidBefore);
   }
 }
 
@@ -23,6 +32,7 @@ export function invalidateDeviceAccessToken(
   const current = deviceInvalidBefore.get(key) || 0;
   if (invalidatedAt > current) {
     deviceInvalidBefore.set(key, invalidatedAt);
+    capMap(deviceInvalidBefore);
   }
 }
 

@@ -14,6 +14,11 @@ export async function middleware(request: NextRequest) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
+  // 单用户模式：免登录，直接放行（首页 / 正常进入，管理面板走用户菜单）
+  if (process.env.MOONTV_SINGLE_USER === '1' || process.env.MOONTV_SINGLE_USER === 'true') {
+    return NextResponse.next();
+  }
+
   // 跳过不需要认证的路径
   if (shouldSkipAuth(pathname)) {
     return NextResponse.next();

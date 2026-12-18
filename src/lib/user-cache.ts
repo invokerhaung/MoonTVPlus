@@ -112,7 +112,7 @@ if (!_userInfoCache) {
   // 每分钟清理一次过期缓存
   setInterval(() => {
     _userInfoCache?.cleanup();
-  }, 60 * 1000);
+  }, 60 * 1000).unref?.();
 }
 
 export const userInfoCache = _userInfoCache as UserInfoCache;
@@ -127,7 +127,7 @@ if (!_ownerExistenceCache) {
   // 每分钟清理一次过期缓存
   setInterval(() => {
     _ownerExistenceCache?.cleanup();
-  }, 60 * 1000);
+  }, 60 * 1000).unref?.();
 }
 
 export const ownerExistenceCache = _ownerExistenceCache as OwnerExistenceCache;
